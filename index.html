@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Kalkulator Pendapatan Merchant</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f6fb}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px 48px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748b;font-weight:700}
+h1{font-size:clamp(25px,4vw,36px);margin:7px 0 5px;letter-spacing:-.04em}.sub{color:#64748b;margin:0;line-height:1.5}
+.pill{background:#e7f7ee;color:#16834b;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+.panel{background:#fff;border:1px solid #e6eaf1;border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(15,23,42,.045)}
+h2{font-size:16px;margin:0 0 18px}.field{margin:0 0 15px}.field label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#475569;font-weight:650;margin-bottom:7px}
+.hint{font-size:11px;color:#94a3b8;font-weight:400}
+input{width:100%;border:1px solid #dce2ec;border-radius:11px;padding:12px 13px;font:inherit;font-size:15px;color:#172033;outline:none;background:#fff}
+input:focus{border-color:#6477ee;box-shadow:0 0 0 3px rgba(100,119,238,.12)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toggle{display:flex;align-items:center;gap:9px;margin:2px 0 15px;color:#475569;font-size:13px}
+.toggle input{width:17px;height:17px;accent-color:#4f46e5}
+.result{background:#111827;color:white;border-radius:17px;padding:22px;margin-bottom:15px}
+.result .muted{color:#aeb8c9;font-size:12px}.amount{font-size:clamp(30px,5vw,42px);font-weight:800;letter-spacing:-.04em;margin:8px 0 3px}
+.rate{font-size:12px;color:#b8c4d6}
+.breakdown{display:grid;gap:0}.line{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #edf0f5;font-size:13px}.line span:first-child{color:#64748b}.line strong{text-align:right;font-variant-numeric:tabular-nums}
+.line.total{border:0;padding-top:16px;font-size:15px}.line.total span,.line.total strong{color:#172033;font-weight:800}
+.note{background:#f8fafc;border:1px solid #e9eef5;padding:12px;border-radius:12px;color:#64748b;font-size:12px;line-height:1.55;margin-top:14px}
+.actions{display:flex;gap:10px;margin-top:17px;flex-wrap:wrap}button{border:0;border-radius:11px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:#4f46e5;color:#fff}.secondary{background:#eef1f7;color:#334155}
+.footer{text-align:center;color:#94a3b8;font-size:11px;margin-top:22px}
+@media(max-width:760px){body{padding:20px 12px 36px}.layout{grid-template-columns:1fr}.panel{padding:18px}.top{align-items:flex-start}.pill{font-size:10px}}
+@media(max-width:390px){.two{grid-template-columns:1fr}.top{display:block}.pill{display:inline-block;margin-top:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="eyebrow">Merchant tools</div><h1>Kalkulator Pendapatan Merchant</h1><p class="sub">Hitung estimasi uang yang diterima setelah diskon dan komisi aplikasi.</p></div>
+    <div class="pill">● Perhitungan langsung</div>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <h2>Pengaturan transaksi</h2>
+      <div class="field"><label for="price">Harga jual / subtotal (Rp)</label><input id="price" type="number" min="0" step="100" value="88000"></div>
+      <div class="two">
+        <div class="field"><label for="merchantDiscount">Diskon merchant (%)</label><input id="merchantDiscount" type="number" min="0" max="100" step="0.1" value="30"></div>
+        <div class="field"><label for="commission">Komisi aplikasi (%)</label><input id="commission" type="number" min="0" max="100" step="0.1" value="25"></div>
+      </div>
+      <div class="field"><label for="minPurchase">Minimum pembelian promo (Rp)</label><input id="minPurchase" type="number" min="0" step="1000" value="80000"></div>
+      <div class="two">
+        <div class="field"><label for="extraDiscount">Potongan tambahan (Rp)</label><input id="extraDiscount" type="number" min="0" step="500" value="5000"></div>
+        <div class="field"><label for="tax">Pajak komisi (%) <span class="hint">opsional</span></label><input id="tax" type="number" min="0" max="100" step="0.1" value="0"></div>
+      </div>
+      <div class="field"><label for="extraFee">Biaya tambahan merchant (%) <span class="hint">opsional</span></label><input id="extraFee" type="number" min="0" max="100" step="0.1" value="0"></div>
+      <label class="toggle"><input id="extraEnabled" type="checkbox" checked> Terapkan potongan tambahan jika minimum pembelian terpenuhi</label>
+      <label class="toggle"><input id="commissionOnAfterDiscount" type="checkbox" checked> Hitung komisi setelah diskon merchant dan potongan tambahan</label>
+      <div class="actions"><button class="primary" id="reset">Reset contoh</button><button class="secondary" id="copy">Salin rincian</button></div>
+    </section>
+    <section class="panel">
+      <h2>Hasil perhitungan</h2>
+      <div class="result">
+        <div class="muted">Estimasi diterima merchant</div>
+        <div class="amount" id="net">Rp42.450</div>
+        <div class="rate" id="effective">Potongan efektif —</div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="note" id="explain">Potongan tambahan berlaku jika subtotal memenuhi minimum pembelian. Nilai komisi dihitung dari dasar komisi setelah diskon sesuai pengaturan.</div>
+    </section>
+  </main>
+  <div class="footer">Kalkulator estimasi • Tidak terhubung ke sistem aplikasi merchant</div>
+</div>
+<script>
+const ids=['price','merchantDiscount','commission','minPurchase','extraDiscount','tax','extraFee','extraEnabled','commissionOnAfterDiscount'];
+const el=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number(el(id).value)||0);
+const rupiah=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+function calculate(){
+ const price=num('price'), md=Math.min(100,num('merchantDiscount')), cr=Math.min(100,num('commission'));
+ const discount=price*md/100;
+ const extraOn=el('extraEnabled').checked && price>=num('minPurchase') && num('minPurchase')>0;
+ const extra=extraOn?Math.min(num('extraDiscount'),Math.max(0,price-discount)):0;
+ const afterDiscount=Math.max(0,price-discount-extra);
+ const commissionBase=el('commissionOnAfterDiscount').checked?afterDiscount:price;
+ // Rumus mengikuti keterangan aplikasi: tarif komisi dikalikan dasar komisi,
+ // lalu disesuaikan pajak dan biaya tambahan merchant.
+ const denominator=(1+num('tax')/100)*(1+num('extraFee')/100);
+ const commission=commissionBase*(cr/100)/denominator;
+ const net=Math.max(0,afterDiscount-commission);
+ const deductions=price-net;
+ el('net').textContent=rupiah(net);
+ el('effective').textContent='Potongan efektif '+(price?((deductions/price)*100).toFixed(2).replace('.',',')+'%':'—');
+ const rows=[
+  ['Harga jual / subtotal',price],
+  ['Diskon merchant ('+md+'%)',-discount],
+  ['Potongan tambahan'+(extraOn?' (minimum terpenuhi)':' (tidak berlaku)'),-extra],
+  ['Dasar komisi',commissionBase],
+  ['Komisi aplikasi ('+cr+'%)',-commission],
+  ['Pajak komisi',num('tax')+'%'],
+  ['Biaya tambahan merchant',num('extraFee')+'%']
+ ];
+ el('breakdown').innerHTML=rows.map((r,i)=>`<div class="line"><span>${r[0]}</span><strong>${typeof r[1]==='number'?(i===3?rupiah(r[1]):rupiah(r[1])):r[1]}</strong></div>`).join('')+
+ `<div class="line total"><span>Estimasi diterima</span><strong>${rupiah(net)}</strong></div>`;
+ el('explain').textContent=extraOn
+ ? `Promo tambahan aktif karena subtotal ${rupiah(price)} memenuhi minimum ${rupiah(num('minPurchase'))}. Potongan tambahan yang diterapkan: ${rupiah(extra)}.`
+ : `Promo tambahan belum aktif. Berlaku mulai minimum pembelian ${rupiah(num('minPurchase'))}.`;
+ window.currentSummary=`Kalkulator Pendapatan Merchant\nHarga jual: ${rupiah(price)}\nDiskon merchant: ${rupiah(discount)} (${md}%)\nPotongan tambahan: ${rupiah(extra)}\nDasar komisi: ${rupiah(commissionBase)}\nKomisi aplikasi: ${rupiah(commission)} (${cr}%)\nEstimasi diterima: ${rupiah(net)}\nPotongan efektif: ${price?((deductions/price)*100).toFixed(2)+'%':'—'}`;
+}
+ids.forEach(id=>el(id).addEventListener('input',calculate));
+el('reset').addEventListener('click',()=>{el('price').value=88000;el('merchantDiscount').value=30;el('commission').value=25;el('minPurchase').value=80000;el('extraDiscount').value=5000;el('tax').value=0;el('extraFee').value=0;el('extraEnabled').checked=true;el('commissionOnAfterDiscount').checked=true;calculate();});
+el('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.currentSummary);el('copy').textContent='Tersalin!';setTimeout(()=>el('copy').textContent='Salin rincian',1500)}catch(e){el('copy').textContent='Gagal menyalin';}});
+calculate();
+</script>
+</body></html>
